@@ -1,2 +1,42 @@
 package com.example.mobile_encore.navigation
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.example.mobile_encore.screens.onboarding.OnboardingScreen
+import com.example.mobile_encore.screens.splash.SplashScreen
+
+@Composable
+fun AppNavHost(
+    modifier: Modifier = Modifier,
+    navController: NavHostController = rememberNavController()
+){
+    NavHost(
+        navController = navController,
+        startDestination = AppRoute.Splash.route,
+        modifier = modifier
+    ) {
+        composable(AppRoute.Splash.route) {
+            SplashScreen(
+                onFinished = {
+                    navController.navigate(AppRoute.OnBoarding.route) {
+                        popUpTo(AppRoute.Splash.route) {inclusive = true}
+                    }
+                }
+            )
+        }
+
+        composable(AppRoute.OnBoarding.route) {
+            OnboardingScreen(
+                onContinueToAuth = {
+                    navController.navigate(AppRoute.Auth.route) {
+                        popUpTo(AppRoute.OnBoarding.route) {inclusive = true}
+                    }
+                }
+            )
+        }
+    }
+}

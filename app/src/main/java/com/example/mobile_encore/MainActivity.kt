@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.example.mobile_encore.navigation.AppNavHost
 import com.example.mobile_encore.ui.theme.MobileencoreTheme
 
 
@@ -23,17 +24,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MobileencoreTheme {
-               Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                   Box(
-                       modifier = Modifier
-                           .fillMaxSize()
-                           .padding(innerPadding),
-                       contentAlignment = Alignment.Center
-
-                   ) {
-                       Text(text = "ENCORE")
-                   }
-               }
+                AppNavHost()
             }
         }
     }
