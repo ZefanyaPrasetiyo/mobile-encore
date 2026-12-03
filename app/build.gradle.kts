@@ -6,13 +6,13 @@ plugins {
 android {
     namespace = "com.example.mobile_encore"
     compileSdk {
-        version = release(35)
+        version = release(37)
     }
 
     defaultConfig {
         applicationId = "com.example.mobile_encore"
-        minSdk = 24
-        targetSdk = 35
+        minSdk = 26
+        targetSdk = 37
         versionCode = 1
         versionName = "1.0"
 
