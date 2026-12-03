@@ -38,7 +38,7 @@ fun SplashScreen(
             painter = painterResource(id = R.drawable.logo_encore),
             contentDescription = "Logo Encore",
             contentScale = ContentScale.Fit,
-            modifier = Modifier.size(150.dp)
+            modifier = Modifier.size(200.dp)
         )
     }
 }
