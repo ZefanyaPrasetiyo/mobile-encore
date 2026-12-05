@@ -36,6 +36,11 @@ fun AppNavHost(
                     navController.navigate(AppRoute.Login.route) {
                         popUpTo(AppRoute.OnBoarding.route) {inclusive = true}
                     }
+                },
+                onContinueToRegister = {
+                    navController.navigate(AppRoute.OnBoarding.route) {
+                        popUpTo(AppRoute.Register.route) {inclusive = true}
+                    }
                 }
             )
         }
