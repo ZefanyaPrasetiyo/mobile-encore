@@ -7,6 +7,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.mobile_encore.screens.auth.login.LoginScreen
+import com.example.mobile_encore.screens.auth.register.RegisterScreen
 import com.example.mobile_encore.screens.onboarding.OnboardingScreen
 import com.example.mobile_encore.screens.splash.SplashScreen
 
@@ -57,6 +58,22 @@ fun AppNavHost(
                     }
                 }
             )
+        }
+        composable (AppRoute.Register.route){
+            RegisterScreen(
+                OnSingIn = {
+                    navController.navigate(AppRoute.Register.route) {
+                        popUpTo(AppRoute.Login.route) {inclusive = true}
+                    }
+                },
+                OnContinueToLogin = {
+                    navController.navigate(AppRoute.Register.route) {
+                        popUpTo(AppRoute.Login.route) {inclusive = true}
+                    }
+                },
+                onRegisWithGoogle = {}
+            )
+
         }
     }
 }
