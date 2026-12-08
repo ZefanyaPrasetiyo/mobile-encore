@@ -200,7 +200,7 @@ fun LoginScreen(
                 }
 
                 TextDivider(
-                    text = "atau"
+                    text = "or"
                 )
 
                 OutlinedButton(
