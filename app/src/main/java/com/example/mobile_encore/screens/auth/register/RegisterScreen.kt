@@ -3,33 +3,15 @@ package com.example.mobile_encore.screens.auth.register
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.ClickableText
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -38,15 +20,17 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mobile_encore.R
 import com.example.mobile_encore.ui.components.common.TextDivider
 import com.example.mobile_encore.ui.theme.EncoreBackground
@@ -54,21 +38,25 @@ import com.example.mobile_encore.ui.theme.EncoreOutline
 import com.example.mobile_encore.ui.theme.EncoreSecondary
 import com.example.mobile_encore.ui.theme.JakartaSans
 
-
 @Composable
 fun RegisterScreen(
     modifier: Modifier = Modifier,
+    viewModel: RegisterViewModel = viewModel(),
     OnContinueToLogin: () -> Unit,
     onRegisWithGoogle: () -> Unit,
     OnSingIn: () -> Unit
-){
-    var email by rememberSaveable{ mutableStateOf("") }
-    var password by rememberSaveable{ mutableStateOf("") }
-    var confirmpassword by rememberSaveable{ mutableStateOf("") }
-    var username by rememberSaveable{ mutableStateOf("") }
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    // Otomatis navigasi saat API register sukses
+    LaunchedEffect(uiState.isSuccess) {
+        if (uiState.isSuccess) {
+            OnContinueToLogin()
+        }
+    }
 
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .background(Color.Black)
     ) {
@@ -82,11 +70,11 @@ fun RegisterScreen(
                 .fillMaxWidth()
                 .height(300.dp)
                 .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-                .drawWithContent{
+                .drawWithContent {
                     drawContent()
                     drawRect(
                         brush = Brush.verticalGradient(
-                           colors = listOf(Color.Black, Color.Transparent)
+                            colors = listOf(Color.Black, Color.Transparent)
                         ),
                         blendMode = BlendMode.DstIn
                     )
@@ -126,15 +114,15 @@ fun RegisterScreen(
                 fontSize = 12.sp,
                 color = Color.White
             )
+
             Column(
-                modifier = Modifier
-                    .fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 OutlinedTextField(
-                    value = username,
-                    onValueChange = { username = it },
-                    label = {Text("username")},
+                    value = uiState.username,
+                    onValueChange = viewModel::onUsernameChange,
+                    label = { Text("username") },
                     singleLine = true,
                     shape = RoundedCornerShape(60.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -152,9 +140,9 @@ fun RegisterScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
-                    value = email,
-                    onValueChange = { email = it},
-                    label = {Text("email")},
+                    value = uiState.email,
+                    onValueChange = viewModel::onEmailChange,
+                    label = { Text("email") },
                     singleLine = true,
                     shape = RoundedCornerShape(60.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -167,15 +155,16 @@ fun RegisterScreen(
                     ),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Email,
-                        imeAction = ImeAction.Next,
+                        imeAction = ImeAction.Next
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
-                    value = password,
-                    onValueChange = { password = it },
-                    label = {Text("password")},
+                    value = uiState.password,
+                    onValueChange = viewModel::onPasswordChange,
+                    label = { Text("password") },
                     singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
                     shape = RoundedCornerShape(60.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = EncoreOutline,
@@ -192,10 +181,11 @@ fun RegisterScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
-                    value = confirmpassword,
-                    onValueChange = { confirmpassword = it},
-                    label = {Text("confirm password")},
+                    value = uiState.confirmPassword,
+                    onValueChange = viewModel::onConfirmPasswordChange,
+                    label = { Text("confirm password") },
                     singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
                     shape = RoundedCornerShape(60.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = EncoreOutline,
@@ -207,33 +197,57 @@ fun RegisterScreen(
                     ),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Password,
-                        imeAction = ImeAction.Next
+                        imeAction = ImeAction.Done
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
-                Button(
-                    onClick = OnContinueToLogin,
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = EncoreSecondary)
-                ) {
+
+                // Tampilkan pesan error jika validasi atau API gagal
+                uiState.errorMessage?.let { error ->
                     Text(
-                        text = "Register",
+                        text = error,
+                        color = EncoreSecondary,
                         fontFamily = JakartaSans,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(horizontal = 8.dp)
                     )
                 }
-                TextDivider(
-                    text = "or"
-                )
+
+                Button(
+                    onClick = { viewModel.register() },
+                    enabled = !uiState.isLoading,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = EncoreSecondary)
+                ) {
+                    if (uiState.isLoading) {
+                        CircularProgressIndicator(
+                            color = Color.White,
+                            strokeWidth = 2.dp,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    } else {
+                        Text(
+                            text = "Register",
+                            fontFamily = JakartaSans,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    }
+                }
+
+                TextDivider(text = "or")
+
                 OutlinedButton(
-                    onRegisWithGoogle,
+                    onClick = onRegisWithGoogle,
+                    enabled = !uiState.isLoading,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(50.dp),
                     shape = RoundedCornerShape(60.dp),
                     colors = ButtonDefaults.outlinedButtonColors(
-                        Color.White
+                        containerColor = Color.White
                     )
                 ) {
                     Row(
@@ -249,10 +263,12 @@ fun RegisterScreen(
                         Text(
                             text = "Sign Up with Google",
                             fontFamily = JakartaSans,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            color = Color.Black
                         )
                     }
                 }
+
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -271,7 +287,9 @@ fun RegisterScreen(
                         color = EncoreSecondary,
                         fontFamily = JakartaSans,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.clickable{OnSingIn()}.padding(4.dp)
+                        modifier = Modifier
+                            .clickable { OnSingIn() }
+                            .padding(4.dp)
                     )
                 }
             }
@@ -281,11 +299,10 @@ fun RegisterScreen(
 
 @Composable
 @Preview(showSystemUi = true, showBackground = true)
-fun RegisterScreenPreview(){
-
+fun RegisterScreenPreview() {
     RegisterScreen(
         OnContinueToLogin = {},
         onRegisWithGoogle = {},
-        OnSingIn = {},
+        OnSingIn = {}
     )
 }

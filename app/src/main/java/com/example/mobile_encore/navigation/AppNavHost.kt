@@ -25,55 +25,53 @@ fun AppNavHost(
             SplashScreen(
                 onFinished = {
                     navController.navigate(AppRoute.OnBoarding.route) {
-                        popUpTo(AppRoute.Splash.route) {inclusive = true}
+                        popUpTo(AppRoute.Splash.route) { inclusive = true }
                     }
                 }
             )
         }
-
         composable(AppRoute.OnBoarding.route) {
             OnboardingScreen(
                 onContinueToAuth = {
                     navController.navigate(AppRoute.Login.route) {
-                        popUpTo(AppRoute.OnBoarding.route) {inclusive = true}
+                        popUpTo(AppRoute.OnBoarding.route) { inclusive = true }
                     }
                 },
                 onContinueToRegister = {
-                    navController.navigate(AppRoute.OnBoarding.route) {
-                        popUpTo(AppRoute.Register.route) {inclusive = true}
+                    navController.navigate(AppRoute.Register.route) {
+                        popUpTo(AppRoute.OnBoarding.route) { inclusive = true }
                     }
                 }
             )
         }
         composable(AppRoute.Login.route) {
             LoginScreen(
-                    onLoginClick = {
-                        navController.navigate(AppRoute.Login.route) {
-                            popUpTo(AppRoute.Home.route) {inclusive = true}
-                        }
-                    },
+                onLoginClick = {
+                    navController.navigate(AppRoute.Home.route) {
+                        popUpTo(AppRoute.Login.route) { inclusive = true }
+                    }
+                },
                 onRegisterClick = {
-                    navController.navigate(AppRoute.Login.route) {
-                        popUpTo(AppRoute.Register.route) {inclusive = true}
+                    navController.navigate(AppRoute.Register.route) {
+                        popUpTo(AppRoute.Login.route) { inclusive = true }
                     }
                 }
             )
         }
-        composable (AppRoute.Register.route){
+        composable(AppRoute.Register.route) {
             RegisterScreen(
                 OnSingIn = {
-                    navController.navigate(AppRoute.Register.route) {
-                        popUpTo(AppRoute.Login.route) {inclusive = true}
+                    navController.navigate(AppRoute.Login.route) {
+                        popUpTo(AppRoute.Register.route) { inclusive = true }
                     }
                 },
                 OnContinueToLogin = {
-                    navController.navigate(AppRoute.Register.route) {
-                        popUpTo(AppRoute.Login.route) {inclusive = true}
+                    navController.navigate(AppRoute.Login.route) {
+                        popUpTo(AppRoute.Register.route) { inclusive = true }
                     }
                 },
                 onRegisWithGoogle = {}
             )
-
         }
     }
 }
