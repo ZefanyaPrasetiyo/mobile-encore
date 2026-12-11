@@ -6,4 +6,10 @@ sealed class AppRoute(val route: String) {
     data object Login: AppRoute(route = "auth/login")
     data object Register: AppRoute(route = "auth/register")
     data object Home: AppRoute(route = "home")
+
+    data object Search : AppRoute("search")
+
+    data object History : AppRoute("history")
+
+    data object Profile : AppRoute("profile")
 }

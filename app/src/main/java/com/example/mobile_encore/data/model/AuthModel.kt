@@ -35,3 +35,9 @@ data class AuthResponse(
     @SerialName("token_type") val tokenType: String? = null,
     @SerialName("expires_in") val expiresIn: Long? = null
 )
+
+@Serializable
+data class LoginRequest(
+    val email: String,
+    val password: String
+)

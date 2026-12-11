@@ -1,6 +1,7 @@
 package com.example.mobile_encore.data.repository
 
 import com.example.mobile_encore.data.model.AuthResponse
+import com.example.mobile_encore.data.model.LoginRequest
 import com.example.mobile_encore.data.model.OAuthRegisterRequest
 import com.example.mobile_encore.data.model.RegisterRequest
 import com.example.mobile_encore.data.network.api
@@ -50,4 +51,23 @@ class AuthRepository(
         )
         json.decodeFromString<AuthResponse>(raw)
     }
+
+    suspend fun loginRepository(
+        email: String,
+        password: String
+    ): Result<AuthResponse> = runCatching {
+        val payload = json.encodeToString(
+            LoginRequest(
+                email = email,
+                password = password
+            )
+        )
+        val raw = api(
+            path = "/auth/login",
+            method = "POST",
+            bodyJson = payload
+        )
+        json.decodeFromString<AuthResponse>(raw)
+    }
+
 }

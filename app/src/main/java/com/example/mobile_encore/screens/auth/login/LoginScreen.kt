@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
@@ -31,6 +32,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -54,6 +56,9 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mobile_encore.R
 import com.example.mobile_encore.ui.components.common.TextDivider
 import com.example.mobile_encore.ui.theme.EncoreBackground
@@ -64,13 +69,20 @@ import com.example.mobile_encore.ui.theme.MobileencoreTheme
 @Composable
 fun LoginScreen(
     modifier: Modifier = Modifier,
+    viewModel: LoginViewModel = viewModel(),
     onLoginClick: () -> Unit,
-    onRegisterClick: () -> Unit
+    onRegisterClick: () -> Unit,
+    onContinueToHome: () -> Unit
 ) {
 
-    var email by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
+   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(uiState.isSuccess) {
+        if (uiState.isSuccess){
+            onContinueToHome()
+        }
+    }
 
     Box(
         modifier = modifier
@@ -140,8 +152,8 @@ fun LoginScreen(
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
                 OutlinedTextField(
-                    value = email,
-                    onValueChange = { email = it },
+                    value = uiState.email,
+                    onValueChange = viewModel::onEmailChange,
                     label = { Text("Email") },
                     singleLine = true,
                     shape = RoundedCornerShape(60.dp),
@@ -161,8 +173,8 @@ fun LoginScreen(
                 )
 
                 OutlinedTextField(
-                    value = password,
-                    onValueChange = { password = it },
+                    value = uiState.password,
+                    onValueChange = viewModel::onPasswordChange,
                     label = { Text("Password") },
                     singleLine = true,
                     shape = RoundedCornerShape(60.dp),
@@ -192,11 +204,26 @@ fun LoginScreen(
                 )
 
                 Button(
-                    onClick = onLoginClick,
+                    onClick = { viewModel.Login() },
+                    enabled = !uiState.isLoading,
+
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = EncoreSecondary)
                 ) {
-                    Text("Login", color = Color.White)
+                    if (uiState.isLoading) {
+                        CircularProgressIndicator(
+                            color = Color.White,
+                            strokeWidth = 2.dp,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    } else {
+                        Text(
+                            text = "Register",
+                            fontFamily = JakartaSans,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    }
                 }
 
                 TextDivider(
@@ -274,7 +301,8 @@ fun LoginScreenPreview() {
     MobileencoreTheme {
         LoginScreen(
             onLoginClick = {},
-            onRegisterClick = {}
+            onRegisterClick = {},
+            onContinueToHome = {},
         )
     }
 }
