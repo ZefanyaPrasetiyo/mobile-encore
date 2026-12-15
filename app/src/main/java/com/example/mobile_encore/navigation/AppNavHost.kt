@@ -1,5 +1,6 @@
 package com.example.mobile_encore.navigation
 
+import android.content.Intent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -11,12 +12,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.mobile_encore.screens.auth.login.LoginScreen
 import com.example.mobile_encore.screens.auth.register.RegisterScreen
+import com.example.mobile_encore.screens.concert_detail.ConcertDetailScreen
 import com.example.mobile_encore.screens.home.HomeScreen
 import com.example.mobile_encore.screens.onboarding.OnboardingScreen
 import com.example.mobile_encore.screens.splash.SplashScreen
@@ -109,8 +113,48 @@ fun AppNavHost(
                     )
                 }
                 composable(AppRoute.Home.route) {
-                    HomeScreen()
+                    HomeScreen(
+                        currentRoute = AppRoute.Home.route,
+                        onNavigate = { targetRoute ->
+                            if (targetRoute != currentRoute) {
+                                navController.navigate(targetRoute) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            }
+                        },
+                        onEventClick = { eventId ->
+                            if (eventId.isNotBlank()) {
+                                navController.navigate(AppRoute.ConcertDetail.CreateRoute(eventId))
+                            }
+                        }
+                    )
                 }
+
+                composable(
+                    route = AppRoute.ConcertDetail.route,
+                    arguments = listOf(
+                        navArgument("eventId") {
+                            type = NavType.StringType
+                        }
+                    )
+                ) { backStackEntry ->
+                    val eventId = backStackEntry.arguments?.getString("eventId").orEmpty()
+
+                    ConcertDetailScreen(
+                        eventId = eventId,
+                        onBackClick = {
+                            navController.navigateUp()
+                        },
+                        onBookTicketClick = { event, selectedCategory ->
+                            // Lanjut ke halaman order/checkout
+                        }
+                    )
+                }
+
                 composable(AppRoute.Search.route) {
                     // SearchScreen()
                 }

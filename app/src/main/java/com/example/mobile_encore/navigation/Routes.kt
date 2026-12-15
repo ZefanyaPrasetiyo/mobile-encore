@@ -7,6 +7,10 @@ sealed class AppRoute(val route: String) {
     data object Register: AppRoute(route = "auth/register")
     data object Home: AppRoute(route = "home")
 
+    data object ConcertDetail: AppRoute("concert_detail/{eventId}"){
+        fun CreateRoute(eventId: String) = "concert_detail/{eventId}"
+    }
+
     data object Search : AppRoute("search")
 
     data object History : AppRoute("history")
