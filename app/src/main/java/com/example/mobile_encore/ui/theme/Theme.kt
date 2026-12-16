@@ -10,44 +10,32 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
-)
-
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+// Encore Color Scheme - Dark Mode (Solid Colors, No Gradient)
+private val EncoreDarkColorScheme = darkColorScheme(
+    primary = EncoreSecondary,           // Burgundy #8F1330
+    onPrimary = EncoreTextPrimary,       // White text on primary
+    secondary = EncorePurple,            // Purple #7E22CE
+    onSecondary = EncoreTextPrimary,
+    tertiary = EncorePurpleDark,         // Deep purple #4E326D
+    onTertiary = EncoreTextPrimary,
+    background = EncoreMain,             // Dark background #121212
+    onBackground = EncoreTextPrimary,
+    surface = EncoreBackground,          // Card background #222222
+    onSurface = EncoreTextPrimary,
+    surfaceVariant = EncoreBackground,
+    onSurfaceVariant = EncoreTextSecondary,
+    outline = EncoreOutline,             // Border #5C2332
+    error = Color(0xFFCF6679),           // Error red
+    onError = Color.White
 )
 
 @Composable
 fun MobileencoreTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    darkTheme: Boolean = true, // Always use dark theme
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
+    // Always use Encore dark color scheme (solid colors, no gradient)
+    val colorScheme = EncoreDarkColorScheme
 
     MaterialTheme(
         colorScheme = colorScheme,

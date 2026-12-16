@@ -56,6 +56,7 @@ dependencies {
     val retrofit_version = "2.11.0"
     val lifecycle_version = "2.8.7"
 
+    implementation("androidx.datastore:datastore-preferences:1.1.1")
     implementation("androidx.compose.ui:ui-text-google-fonts")
     implementation(platform(libs.androidx.compose.bom))
     implementation ("androidx.compose.material:material-icons-extended")
@@ -68,6 +69,12 @@ dependencies {
     implementation("com.squareup.retrofit2:converter-kotlinx-serialization:${retrofit_version}")
     implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
     implementation("io.coil-kt:coil-compose:2.7.0")
+
+    // DataStore untuk token storage
+    implementation("androidx.datastore:datastore-preferences:1.1.4")
+    implementation("androidx.datastore:datastore-rxjava3:1.1.4")
+    implementation("io.reactivex.rxjava3:rxjava:3.1.10")
+    implementation("io.reactivex.rxjava3:rxandroid:3.1.10")
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)

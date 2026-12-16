@@ -1,6 +1,6 @@
 package com.example.mobile_encore.screens.auth.login
 
-import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mobile_encore.data.model.AuthResponse
@@ -20,8 +20,8 @@ data class LoginUiState(
     val authResult: AuthResponse? = null
 )
 
-class LoginViewModel (
-    private val authRepository: AuthRepository = AuthRepository()
+class LoginViewModel(
+    private val authRepository: AuthRepository
 ): ViewModel(){
 
    private val _uiState = MutableStateFlow(LoginUiState())
@@ -42,17 +42,18 @@ class LoginViewModel (
     fun Login() {
         val state = _uiState.value
         if (state.email.isBlank() || state.password.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "email dan password wajib di isi") }
+            _uiState.update { it.copy(errorMessage = "Email dan password wajib diisi") }
             return
         }
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            authRepository.loginRepository(state.email, state.password)
+
+            authRepository.login(state.email, state.password)
                 .onSuccess { res ->
                     _uiState.update {
                         it.copy(
-                            isLoading = true,
+                            isLoading = false,
                             isSuccess = true,
                             authResult = res
                         )
@@ -61,11 +62,23 @@ class LoginViewModel (
                 .onFailure { err ->
                     _uiState.update {
                         it.copy(
-                            isLoading = true,
-                            errorMessage = err.message ?: "gagal login"
+                            isLoading = false,
+                            errorMessage = err.message ?: "Gagal login"
                         )
                     }
                 }
+        }
+    }
+
+    companion object {
+        fun provideFactory(
+            context: Context,
+            repository: AuthRepository = AuthRepository(context)
+        ) = object : androidx.lifecycle.ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                return LoginViewModel(repository) as T
+            }
         }
     }
 }

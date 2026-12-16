@@ -1,5 +1,6 @@
 package com.example.mobile_encore.screens.auth.register
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mobile_encore.data.model.AuthResponse
@@ -11,24 +12,23 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class RegisterUiState(
-    val username: String = "",
+    val fullName: String = "",
     val email: String = "",
     val password: String = "",
     val confirmPassword: String = "",
     val isLoading: Boolean = false,
     val isSuccess: Boolean = false,
-    val errorMessage: String? = null,
-    val authResult: AuthResponse? = null
+    val errorMessage: String? = null
 )
 
 class RegisterViewModel(
-    private val authRepository: AuthRepository = AuthRepository()
-) : ViewModel() {
+    private val authRepository: AuthRepository
+): ViewModel() {
     private val _uiState = MutableStateFlow(RegisterUiState())
     val uiState: StateFlow<RegisterUiState> = _uiState.asStateFlow()
 
-    fun onUsernameChange(value: String) {
-        _uiState.update { it.copy(username = value, errorMessage = null) }
+    fun onFullNameChange(value: String) {
+        _uiState.update { it.copy(fullName = value, errorMessage = null) }
     }
 
     fun onEmailChange(value: String) {
@@ -45,8 +45,8 @@ class RegisterViewModel(
 
     fun register() {
         val state = _uiState.value
-        if (state.username.isBlank() || state.email.isBlank() || state.password.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Username, email, dan password wajib diisi.") }
+        if (state.fullName.isBlank() || state.email.isBlank() || state.password.isBlank()) {
+            _uiState.update { it.copy(errorMessage = "Nama lengkap, email, dan password wajib diisi.") }
             return
         }
 
@@ -57,13 +57,13 @@ class RegisterViewModel(
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            authRepository.register(state.username, state.email, state.password)
+            authRepository.register(state.fullName, state.email, state.password)
                 .onSuccess { res ->
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             isSuccess = true,
-                            authResult = res
+                            errorMessage = null
                         )
                     }
                 }
@@ -78,27 +78,15 @@ class RegisterViewModel(
         }
     }
 
-    fun registerWithOAuth(provider: String, idToken: String) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            authRepository.registerWithOAuth(provider, idToken)
-                .onSuccess { res ->
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            isSuccess = true,
-                            authResult = res
-                        )
-                    }
-                }
-                .onFailure { err ->
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            errorMessage = err.message ?: "Gagal register OAuth."
-                        )
-                    }
-                }
+    companion object {
+        fun provideFactory(
+            context: Context,
+            repository: AuthRepository = AuthRepository(context)
+        ) = object : androidx.lifecycle.ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                return RegisterViewModel(repository) as T
+            }
         }
     }
 }

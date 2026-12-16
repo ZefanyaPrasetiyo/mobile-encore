@@ -1,5 +1,6 @@
 package com.example.mobile_encore.screens.auth.register
 
+import android.content.Context
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -32,26 +34,40 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mobile_encore.R
+import com.example.mobile_encore.ui.components.showSuccessToast
+import com.example.mobile_encore.ui.components.showErrorToast
 import com.example.mobile_encore.ui.components.common.TextDivider
 import com.example.mobile_encore.ui.theme.EncoreBackground
 import com.example.mobile_encore.ui.theme.EncoreOutline
 import com.example.mobile_encore.ui.theme.EncoreSecondary
 import com.example.mobile_encore.ui.theme.JakartaSans
+import com.example.mobile_encore.ui.theme.MobileencoreTheme
 
 @Composable
 fun RegisterScreen(
     modifier: Modifier = Modifier,
-    viewModel: RegisterViewModel = viewModel(),
+    viewModel: RegisterViewModel = viewModel(
+        factory = RegisterViewModel.provideFactory(LocalContext.current)
+    ),
     OnContinueToLogin: () -> Unit,
     onRegisWithGoogle: () -> Unit,
     OnSingIn: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     // Otomatis navigasi saat API register sukses
     LaunchedEffect(uiState.isSuccess) {
         if (uiState.isSuccess) {
+            showSuccessToast(context, "Registrasi berhasil! Silakan cek email untuk verifikasi")
             OnContinueToLogin()
+        }
+    }
+
+    // Tampilkan error toast
+    LaunchedEffect(uiState.errorMessage) {
+        uiState.errorMessage?.let { error ->
+            showErrorToast(context, error)
         }
     }
 
@@ -120,9 +136,9 @@ fun RegisterScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 OutlinedTextField(
-                    value = uiState.username,
-                    onValueChange = viewModel::onUsernameChange,
-                    label = { Text("username") },
+                    value = uiState.fullName,
+                    onValueChange = viewModel::onFullNameChange,
+                    label = { Text("Nama Lengkap") },
                     singleLine = true,
                     shape = RoundedCornerShape(60.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -142,7 +158,7 @@ fun RegisterScreen(
                 OutlinedTextField(
                     value = uiState.email,
                     onValueChange = viewModel::onEmailChange,
-                    label = { Text("email") },
+                    label = { Text("Email") },
                     singleLine = true,
                     shape = RoundedCornerShape(60.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -162,7 +178,7 @@ fun RegisterScreen(
                 OutlinedTextField(
                     value = uiState.password,
                     onValueChange = viewModel::onPasswordChange,
-                    label = { Text("password") },
+                    label = { Text("Password") },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     shape = RoundedCornerShape(60.dp),
@@ -183,7 +199,7 @@ fun RegisterScreen(
                 OutlinedTextField(
                     value = uiState.confirmPassword,
                     onValueChange = viewModel::onConfirmPasswordChange,
-                    label = { Text("confirm password") },
+                    label = { Text("Confirm Password") },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     shape = RoundedCornerShape(60.dp),
@@ -201,17 +217,6 @@ fun RegisterScreen(
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
-
-                // Tampilkan pesan error jika validasi atau API gagal
-                uiState.errorMessage?.let { error ->
-                    Text(
-                        text = error,
-                        color = EncoreSecondary,
-                        fontFamily = JakartaSans,
-                        fontSize = 12.sp,
-                        modifier = Modifier.padding(horizontal = 8.dp)
-                    )
-                }
 
                 Button(
                     onClick = { viewModel.register() },
@@ -300,9 +305,11 @@ fun RegisterScreen(
 @Composable
 @Preview(showSystemUi = true, showBackground = true)
 fun RegisterScreenPreview() {
-    RegisterScreen(
-        OnContinueToLogin = {},
-        onRegisWithGoogle = {},
-        OnSingIn = {}
-    )
+    MobileencoreTheme {
+        RegisterScreen(
+            OnContinueToLogin = {},
+            onRegisWithGoogle = {},
+            OnSingIn = {}
+        )
+    }
 }
