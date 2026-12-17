@@ -1,5 +1,7 @@
 package com.example.mobile_encore
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -24,8 +26,16 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MobileencoreTheme {
-                AppNavHost()
+                val deepLinkUri = intent?.data
+                AppNavHost(deepLinkUri = deepLinkUri)
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.data?.let { uri ->
+            android.util.Log.d("MainActivity", "Deep link received: $uri")
         }
     }
 }

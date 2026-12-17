@@ -37,6 +37,12 @@ data class AuthResponse(
 )
 
 @Serializable
+data class AuthResponseWrapper(
+    val data: AuthResponse,
+    val message: String? = null
+)
+
+@Serializable
 data class LoginRequest(
     val email: String,
     val password: String

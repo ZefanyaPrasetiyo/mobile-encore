@@ -1,6 +1,6 @@
 package com.example.mobile_encore.screens.auth.register
 
-import android.content.Context
+import android.app.Application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mobile_encore.data.model.AuthResponse
@@ -77,16 +77,18 @@ class RegisterViewModel(
                 }
         }
     }
+}
 
-    companion object {
-        fun provideFactory(
-            context: Context,
-            repository: AuthRepository = AuthRepository(context)
-        ) = object : androidx.lifecycle.ViewModelProvider.Factory {
-            @Suppress("UNCHECKED_CAST")
-            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
-                return RegisterViewModel(repository) as T
-            }
+// Factory untuk ViewModel dengan Application Context
+class RegisterViewModelFactory(
+    private val application: Application
+) : androidx.lifecycle.ViewModelProvider.Factory {
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(RegisterViewModel::class.java)) {
+            val repository = AuthRepository(application.applicationContext)
+            return RegisterViewModel(repository) as T
         }
+        throw IllegalArgumentException("Unknown ViewModel class")
     }
 }

@@ -25,12 +25,20 @@ data class TicketCategory(
     val price: Long = 0L,
     @SerialName("quota")
     val quota: Int = 0,
+    @SerialName("reserved_quota")
+    val reservedQuota: Int = 0,
+    @SerialName("sold_quota")
+    val soldQuota: Int = 0,
+    @SerialName("remaining_quota")
+    val remainingQuota: Int = 0,
     @SerialName("benefits")
     val benefits: List<TicketCategoryBenefit> = emptyList(),
     @SerialName("created_at")
     val createdAt: String = "",
     @SerialName("updated_at")
-    val updatedAt: String = ""
+    val updatedAt: String = "",
+    @SerialName("is_active")
+    val isActive: Boolean = true
 ) {
     val formattedPrice: String
         get() = if (price <= 0L) {
@@ -40,8 +48,15 @@ data class TicketCategory(
             "Rp $formatted"
         }
 
+    val availableQuota: Int
+        get() = if (remainingQuota > 0) remainingQuota else quota - reservedQuota - soldQuota
+
     val availabilityLabel: String
-        get() = if (quota > 0) "Tersedia ($quota)" else "Habis"
+        get() = when {
+            availableQuota <= 0 -> "Habis"
+            availableQuota < quota / 2 -> "Sisa $availableQuota tiket"
+            else -> "Tersedia $availableQuota tiket"
+        }
 }
 
 @Serializable

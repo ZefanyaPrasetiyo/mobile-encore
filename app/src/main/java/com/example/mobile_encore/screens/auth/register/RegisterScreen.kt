@@ -1,6 +1,6 @@
 package com.example.mobile_encore.screens.auth.register
 
-import android.content.Context
+import android.app.Application
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -47,7 +47,7 @@ import com.example.mobile_encore.ui.theme.MobileencoreTheme
 fun RegisterScreen(
     modifier: Modifier = Modifier,
     viewModel: RegisterViewModel = viewModel(
-        factory = RegisterViewModel.provideFactory(LocalContext.current)
+        factory = RegisterViewModelFactory(LocalContext.current.applicationContext as Application)
     ),
     OnContinueToLogin: () -> Unit,
     onRegisWithGoogle: () -> Unit,

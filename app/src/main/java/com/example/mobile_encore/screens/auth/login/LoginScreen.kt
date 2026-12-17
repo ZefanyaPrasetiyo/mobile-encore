@@ -1,6 +1,6 @@
 package com.example.mobile_encore.screens.auth.login
 
-import com.example.mobile_encore.ui.theme.JakartaSans
+import android.app.Application
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -33,15 +33,12 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -49,38 +46,53 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mobile_encore.R
+import com.example.mobile_encore.ui.components.showErrorToast
+import com.example.mobile_encore.ui.components.showSuccessToast
 import com.example.mobile_encore.ui.components.common.TextDivider
 import com.example.mobile_encore.ui.theme.EncoreBackground
 import com.example.mobile_encore.ui.theme.EncoreOutline
 import com.example.mobile_encore.ui.theme.EncoreSecondary
+import com.example.mobile_encore.ui.theme.JakartaSans
 import com.example.mobile_encore.ui.theme.MobileencoreTheme
 
 @Composable
 fun LoginScreen(
     modifier: Modifier = Modifier,
-    viewModel: LoginViewModel = viewModel(),
+    viewModel: LoginViewModel = viewModel(
+        factory = LoginViewModelFactory(LocalContext.current.applicationContext as Application)
+    ),
     onLoginClick: () -> Unit,
     onRegisterClick: () -> Unit,
     onContinueToHome: () -> Unit
 ) {
-
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
-   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     LaunchedEffect(uiState.isSuccess) {
-        if (uiState.isSuccess){
+        if (uiState.isSuccess) {
+            showSuccessToast(context, "Login berhasil!")
             onContinueToHome()
+        }
+    }
+
+    LaunchedEffect(uiState.errorMessage) {
+        uiState.errorMessage?.let { error ->
+            showErrorToast(context, error)
         }
     }
 
@@ -119,7 +131,6 @@ fun LoginScreen(
                 .padding(12.dp)
                 .height(40.dp)
         )
-
 
         Column(
             modifier = Modifier
@@ -206,7 +217,6 @@ fun LoginScreen(
                 Button(
                     onClick = { viewModel.Login() },
                     enabled = !uiState.isLoading,
-
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = EncoreSecondary)
                 ) {
@@ -218,7 +228,7 @@ fun LoginScreen(
                         )
                     } else {
                         Text(
-                            text = "Register",
+                            text = "Login",
                             fontFamily = JakartaSans,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
@@ -226,9 +236,7 @@ fun LoginScreen(
                     }
                 }
 
-                TextDivider(
-                    text = "or"
-                )
+                TextDivider(text = "or")
 
                 OutlinedButton(
                     onClick = onRegisterClick,
@@ -258,9 +266,11 @@ fun LoginScreen(
                         )
                     }
                 }
-                Row(modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp),
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -276,12 +286,14 @@ fun LoginScreen(
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = JakartaSans,
-                        modifier = Modifier.clickable{onRegisterClick()}.padding(4.dp)
+                        modifier = Modifier
+                            .clickable { onRegisterClick() }
+                            .padding(4.dp)
                     )
                 }
-
             }
         }
+
         Text(
             text = "© 2026 Encore. All rights reserved.",
             color = Color.Gray,

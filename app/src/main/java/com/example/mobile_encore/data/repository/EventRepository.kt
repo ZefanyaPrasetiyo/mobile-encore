@@ -35,11 +35,14 @@ class EventRepository(
     }
 
     suspend fun getEventById(eventId: String): Result<Event> = runCatching {
+        android.util.Log.d("EventRepository", "getEventById called: events/$eventId")
         val raw = api(
             path = "events/$eventId",
             method = "GET"
         )
+        android.util.Log.d("EventRepository", "API raw response length: ${raw.length}")
         val event = json.decodeFromString<EventDetailResponse>(raw).data
+        android.util.Log.d("EventRepository", "Decoded event: ${event.title}, categories: ${event.ticketCategories.size}")
 
         // Jika venue_category belum ikut terkirim di /events/{id}, lengkapi dari /venue/{id}
         if (event.venueId.isNotBlank() && event.venue?.venueCategory.isNullOrBlank()) {

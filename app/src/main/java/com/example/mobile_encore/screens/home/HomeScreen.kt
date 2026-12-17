@@ -40,7 +40,6 @@ import com.example.mobile_encore.screens.home.components.BannerAndPromoSection
 import com.example.mobile_encore.screens.home.components.EventFilterBadges
 import com.example.mobile_encore.screens.home.components.ExploreEventRowCard
 import com.example.mobile_encore.screens.home.components.FeaturedEventsSection
-import com.example.mobile_encore.ui.components.FloatingNavBar
 import com.example.mobile_encore.ui.theme.EncoreBackground
 import com.example.mobile_encore.ui.theme.EncoreMain
 import com.example.mobile_encore.ui.theme.EncoreSecondary
@@ -61,16 +60,6 @@ fun HomeScreen(
     Scaffold(
         modifier = modifier,
         containerColor = EncoreMain,
-        bottomBar = {
-            FloatingNavBar(
-                currentRoute = currentRoute,
-                onNavigate = onNavigate,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(horizontal = 24.dp, vertical = 12.dp)
-            )
-        }
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),

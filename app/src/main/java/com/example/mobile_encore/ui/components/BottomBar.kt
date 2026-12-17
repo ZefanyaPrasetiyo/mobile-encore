@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -52,6 +54,7 @@ fun FloatingNavBar(
 ) {
     val items = listOf(
         NavTabItem(AppRoute.Home.route, R.drawable.baseline_home_24, "Home"),
+        NavTabItem(AppRoute.Events.route, R.drawable.outline_music_note_24, "Events"),
         NavTabItem(AppRoute.Search.route, R.drawable.outline_search_24, "Search"),
         NavTabItem(AppRoute.History.route, R.drawable.baseline_history_24, "History"),
         NavTabItem(AppRoute.Profile.route, R.drawable.outline_account_circle_24, "Profile")

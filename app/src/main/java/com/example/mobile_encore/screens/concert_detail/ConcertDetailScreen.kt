@@ -34,7 +34,6 @@ import androidx.compose.material.icons.outlined.ConfirmationNumber
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.MusicNote
-import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -64,6 +63,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
 import com.example.mobile_encore.R
@@ -72,6 +73,7 @@ import com.example.mobile_encore.data.model.Artist
 import com.example.mobile_encore.data.model.TicketCategory
 import com.example.mobile_encore.data.model.TicketCategoryBenefit
 import com.example.mobile_encore.data.model.Venue
+import com.example.mobile_encore.navigation.AppRoute
 import com.example.mobile_encore.ui.theme.EncoreBackground
 import com.example.mobile_encore.ui.theme.EncoreMain
 import com.example.mobile_encore.ui.theme.EncoreOutline
@@ -86,11 +88,11 @@ fun ConcertDetailScreen(
     eventId: String,
     modifier: Modifier = Modifier,
     onBackClick: () -> Unit = {},
-    onBookTicketClick: (Event, TicketCategory?) -> Unit = { _, _ -> },
     viewModel: ConcertDetailViewModel = viewModel(
         key = "concert_detail_$eventId",
         factory = ConcertDetailViewModel.provideFactory(eventId)
-    )
+    ),
+    navController: NavController
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -146,8 +148,8 @@ fun ConcertDetailScreen(
                 selectedCategoryIndex = uiState.selectedCategoryIndex,
                 onCategorySelected = { viewModel.onCategorySelected(it) },
                 onBackClick = onBackClick,
-                onBookTicketClick = onBookTicketClick,
-                modifier = modifier
+                modifier = modifier,
+                navController = navController
             )
         }
     }
@@ -160,8 +162,8 @@ private fun ConcertDetailContent(
     selectedCategoryIndex: Int,
     onCategorySelected: (Int) -> Unit,
     onBackClick: () -> Unit,
-    onBookTicketClick: (Event, TicketCategory?) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    navController: NavController,
 ) {
     val selectedCategory = ticketCategories.getOrNull(selectedCategoryIndex)
     val totalQuota = ticketCategories.sumOf { it.quota }
@@ -389,8 +391,8 @@ private fun ConcertDetailContent(
                         )
                         ConcertStatItem(
                             icon = Icons.Outlined.Groups,
-                            value = "$selectedQuota Tiket",
-                            label = selectedCategory?.name ?: "Kategori",
+                            value = "${selectedCategory?.remainingQuota ?: 0} / ${selectedCategory?.quota ?: 0}",
+                            label = "Sisa / Total ${selectedCategory?.name ?: "Kategori"}",
                             modifier = Modifier.weight(1f)
                         )
                         ConcertStatItem(
@@ -430,7 +432,11 @@ private fun ConcertDetailContent(
                         }
 
                         Button(
-                            onClick = { onBookTicketClick(event, selectedCategory) },
+                            onClick = {
+                                selectedCategory?.id?.let { catId ->
+                                    navController.navigate(AppRoute.Order.createRoute(event.id, catId))
+                                }
+                            },
                             enabled = canBook,
                             shape = RoundedCornerShape(30.dp),
                             colors = ButtonDefaults.buttonColors(
@@ -588,7 +594,13 @@ private fun ConcertDetailContent(
                                                 color = if (isSelected) Color.White else EncoreTextPrimary
                                             )
                                             Text(
-                                                text = if (category.quota > 0) "${category.quota} tiket" else "Habis",
+                                                text = if (category.remainingQuota > 0) {
+                                                    "Sisa ${category.remainingQuota} / ${category.quota}"
+                                                } else if (category.availableQuota > 0) {
+                                                    "Sisa ${category.availableQuota} / ${category.quota}"
+                                                } else {
+                                                    "Habis"
+                                                },
                                                 fontFamily = JakartaSans,
                                                 fontSize = 11.sp,
                                                 color = if (isSelected) Color.White.copy(alpha = 0.85f) else EncoreTextSecondary
@@ -741,6 +753,6 @@ fun ConcertDetailScreenPreview() {
         selectedCategoryIndex = 0,
         onCategorySelected = {},
         onBackClick = {},
-        onBookTicketClick = { _, _ -> }
+        navController = rememberNavController()
     )
 }

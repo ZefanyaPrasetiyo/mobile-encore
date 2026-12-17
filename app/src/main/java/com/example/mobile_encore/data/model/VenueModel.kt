@@ -15,10 +15,10 @@ data class Venue(
     val city: String = "",
     @SerialName("capacity")
     val capacity: Int = 0,
-    @SerialName("venue_category")
-    val venueCategory: String = "",
     @SerialName("venue_category_id")
     val venueCategoryId: String = "",
+    @SerialName("venue_category")
+    val venueCategory: String = "",
     @SerialName("created_at")
     val createdAt: String = "",
     @SerialName("updated_at")

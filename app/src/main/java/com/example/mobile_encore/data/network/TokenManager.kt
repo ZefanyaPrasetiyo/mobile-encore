@@ -30,9 +30,11 @@ class TokenManager(private val context: Context) {
 
     // Ambil access token
     suspend fun getAccessToken(): String? {
-        return context.dataStore.data.map { preferences ->
+        val token = context.dataStore.data.map { preferences ->
             preferences[ACCESS_TOKEN_KEY]
         }.first()
+        android.util.Log.d("TokenManager", "getAccessToken: ${token?.take(20)}...")
+        return token
     }
 
     // Ambil refresh token

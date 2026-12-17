@@ -38,6 +38,8 @@ suspend fun api(
     val cleanPath = path.trimStart('/')
     val fullUrl = "$base/$cleanPath"
 
+    android.util.Log.d("Api", "Request: $method $fullUrl")
+
     // Body hanya untuk POST, PATCH, PUT
     val requestBody = when (method.uppercase()) {
         "GET", "DELETE" -> null
@@ -58,6 +60,8 @@ suspend fun api(
     httpClient.newCall(requestBuilder.build()).execute().use { response ->
         val rawBody = response.body?.string().orEmpty()
 
+        android.util.Log.d("Api", "Response: ${response.code} $fullUrl, body: $rawBody")
+
         // Jika gagal, throw exception dengan detail
         if (!response.isSuccessful) {
             val errorMsg = when (response.code) {
@@ -68,6 +72,7 @@ suspend fun api(
                 500 -> "Server error"
                 else -> "Error ${response.code}"
             }
+            android.util.Log.e("Api", "Error: $errorMsg, body: $rawBody")
             throw Exception("$errorMsg: $rawBody")
         }
 
